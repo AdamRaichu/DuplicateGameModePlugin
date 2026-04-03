@@ -713,7 +713,59 @@ namespace DuplicateGameModePlugin
 
                     ebxDuper = new();
                     subWorldDuper = new();
-                    DupeSubworld();
+                    EbxAsset dupedSubWorld = DupeSubworld();
+
+                    #region GameModes SubWorld reference
+                    // Let's see if we can find a GameModes subworld.
+                    List<string> subWorldToCopyLogicFrom_split = subWorldToCopyLogicFrom.Split('/').ToList();
+                    subWorldToCopyLogicFrom_split = subWorldToCopyLogicFrom_split.Take(subWorldToCopyLogicFrom_split.Count - 1).ToList();
+                    subWorldToCopyLogicFrom_split.Add("GameModes");
+                    string originalGamemodesSubWorldPath = string.Join("/", subWorldToCopyLogicFrom_split);
+                    EbxAsset originalGamemodesSubworld = App.AssetManager.GetEbx(App.AssetManager.GetEbxEntry(originalGamemodesSubWorldPath));
+                    if (originalGamemodesSubworld == null)
+                    {
+                        App.Logger.Log("Unable to find original GameModes subworld to copy load logic from.");
+                        return;
+                    }
+                    string newGamemodesSubWorldPath = duplicateToPath + "/GameModes";
+                    EbxAsset newGamemodesSubWorld;
+                    if (newGamemodesSubWorldPath.Equals(originalGamemodesSubWorldPath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        newGamemodesSubWorld = originalGamemodesSubworld;
+                    } else
+                    {
+                        newGamemodesSubWorld = App.AssetManager.GetEbx(App.AssetManager.GetEbxEntry(newGamemodesSubWorldPath));
+                    }
+                    if (newGamemodesSubWorld == null)
+                    {
+                        App.Logger.Log("Unable to find new GameModes subworld to copy load logic to.");
+                        return;
+                    }
+                    App.Logger.Log(originalGamemodesSubworld.RootInstanceGuid.ToString());
+                    SubWorldReferenceObjectData gamemodesSubWorldRef = null;
+                    FrostyClipboard fcp = Activator.CreateInstance(typeof(FrostyClipboard), true) as FrostyClipboard;
+                    foreach (object obj in originalGamemodesSubworld.Objects)
+                    {
+                        if (obj is SubWorldReferenceObjectData swref)
+                        {
+                            if (swref.BundleName == subWorldToCopyLogicFrom)
+                            {
+                                fcp.SetData(swref);
+                                gamemodesSubWorldRef = fcp.GetData() as SubWorldReferenceObjectData;
+                            }
+                        }
+                    }
+                    if (gamemodesSubWorldRef == null)
+                    {
+                        App.Logger.Log("Unable to find reference to original GameModes subworld to copy load logic from.");
+                        return;
+                    }
+                    gamemodesSubWorldRef.BundleName = theNewSubWorld;
+                    // TODO: fix InclusionSettings if present?
+                    newGamemodesSubWorld.AddObject(gamemodesSubWorldRef);
+                    ((dynamic)newGamemodesSubWorld.RootObject).Objects.Add(new PointerRef(gamemodesSubWorldRef));
+                    App.AssetManager.ModifyEbx(newGamemodesSubWorldPath, newGamemodesSubWorld);
+                    #endregion
                 }
                 else if (ProfilesLibrary.IsLoaded(ProfileVersion.StarWarsBattlefront) || ProfilesLibrary.IsLoaded(ProfileVersion.PlantsVsZombiesGardenWarfare2) || ProfilesLibrary.IsLoaded(ProfileVersion.PlantsVsZombiesGardenWarfare))
                 {
@@ -773,7 +825,7 @@ namespace DuplicateGameModePlugin
             Dupe2015WorldPartDatas(App.AssetManager.GetEbxEntry(subWorldToCopyLogicFrom), App.SelectedAsset.Path, newSubWorldData);
             App.AssetManager.ModifyEbx(newGameModeEntry.Name, newGameModeAsset);
         }
-        public void DupeSubworld()
+        public EbxAsset DupeSubworld()
         {
             gamemodeSubworlds = new();
             gamemodeLayers = new();
@@ -802,7 +854,7 @@ namespace DuplicateGameModePlugin
             }
             DuplicateSubwWorldLayers(App.AssetManager.GetEbxEntry(subWorldToCopyLogicFrom), App.SelectedAsset.Path, newSubWorldData);
             App.AssetManager.ModifyEbx(newGameModeEntry.Name, newGameModeAsset);
-
+            return newGameModeAsset;
         }
         public void DuplicateSubwWorldLayers(EbxAssetEntry existingGmSubworld, string name, SubWorldData subWorldData)
         {
