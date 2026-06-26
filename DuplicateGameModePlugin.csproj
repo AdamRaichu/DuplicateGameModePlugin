@@ -41,32 +41,36 @@
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="EbxClasses">
-      <HintPath>..\..\FrostyEditor\bin\Developer\Debug\Profiles\StarWarsSDK.dll</HintPath>
+      <HintPath>..\FrostyToolsuite\FrostyEditor\bin\Developer\Debug\Profiles\StarWarsSDK.dll</HintPath>
     </Reference>
+	  <Reference Include="EbxClasses">
+		  <HintPath>..\FrostyToolsuite\FrostyEditor\bin\Developer\Debug\Plugins\DuplicationPlugin.dll</HintPath>
+	  </Reference>
     <Reference Include="System.Xaml" />
     <Reference Include="WindowsBase" />
-	  <Reference Include="FrostyControls">
-		  <HintPath>..\..\FrostyEditor\bin\Developer\Debug\FrostyControls.dll</HintPath>
-		  <Private>True</Private>
-	  </Reference>
+	  
 
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\FrostyHash\FrostyHash.vcxproj">
+    <ProjectReference Include="..\FrostyToolsuite\FrostyHash\FrostyHash.vcxproj">
       <Private>false</Private>
     </ProjectReference>
-    <ProjectReference Include="..\..\FrostyPlugin\FrostyCore.csproj">
+	  <ProjectReference Include="..\FrostyToolsuite\FrostyControls\FrostyControls.csproj">
+		  <Private>false</Private>
+	  </ProjectReference>
+    <ProjectReference Include="..\FrostyToolsuite\FrostyPlugin\FrostyCore.csproj">
       <Private>false</Private>
     </ProjectReference>
-    <ProjectReference Include="..\..\FrostySdk\FrostySdk.csproj">
+    <ProjectReference Include="..\FrostyToolsuite\FrostySdk\FrostySdk.csproj">
       <Private>false</Private>
     </ProjectReference>
-    <ProjectReference Include="..\DuplicationPlugin\DuplicationPlugin.csproj" />
   </ItemGroup>
 
+	<!--
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
     <Exec Command="xcopy /Y &quot;$(TargetPath)&quot; &quot;$(SolutionDir)$(OutDir)Plugins\&quot;" />
   </Target>
+	-->
 
 </Project>
